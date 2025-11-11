@@ -30,6 +30,10 @@
             padding: 30px;
         }
 
+        .hidden {
+            display: none !important;
+        }
+
         h1 {
             color: #333;
             text-align: center;
@@ -37,6 +41,98 @@
             font-size: 2rem;
         }
 
+        /* Authentication Form Styles */
+        .auth-container {
+            margin-bottom: 25px;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .auth-input {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .auth-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .auth-btn {
+            flex: 1;
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+
+        .auth-btn:hover:not(:disabled) {
+            background: #5568d3;
+        }
+
+        .auth-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .auth-btn.secondary {
+            background: #6c757d;
+        }
+
+        .auth-btn.secondary:hover:not(:disabled) {
+            background: #5a6268;
+        }
+
+        /* User Info Bar */
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .user-email {
+            color: #495057;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            padding: 8px 15px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        /* Task Styles */
         .input-container {
             display: flex;
             gap: 10px;
@@ -69,8 +165,13 @@
             font-weight: 600;
         }
 
-        #addBtn:hover {
+        #addBtn:hover:not(:disabled) {
             background: #5568d3;
+        }
+
+        #addBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
         }
 
         #addBtn:active {
@@ -158,67 +259,386 @@
             margin-top: 20px;
             font-size: 14px;
         }
+
+        /* Loading and Error States */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .auth-toggle {
+            text-align: center;
+            margin-top: 15px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .auth-toggle button {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 14px;
+        }
+
+        .auth-toggle button:hover {
+            color: #5568d3;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>My To-Do List</h1>
 
-        <div class="input-container">
-            <input
-                type="text"
-                id="taskInput"
-                placeholder="Add a new task..."
-                autocomplete="off"
-            >
-            <button id="addBtn">Add</button>
+        <!-- Error Message -->
+        <div id="errorMessage" class="error-message hidden"></div>
+
+        <!-- Authentication Form (shown when not logged in) -->
+        <div id="authContainer" class="auth-container hidden">
+            <form id="authForm" class="auth-form">
+                <input
+                    type="email"
+                    id="emailInput"
+                    class="auth-input"
+                    placeholder="Email"
+                    required
+                >
+                <input
+                    type="password"
+                    id="passwordInput"
+                    class="auth-input"
+                    placeholder="Password"
+                    required
+                >
+                <div class="auth-buttons">
+                    <button type="button" id="loginBtn" class="auth-btn">Login</button>
+                    <button type="button" id="signupBtn" class="auth-btn secondary">Sign Up</button>
+                </div>
+            </form>
+            <div class="auth-toggle">
+                <p id="authToggleText"></p>
+            </div>
         </div>
 
-        <ul class="task-list" id="taskList"></ul>
+        <!-- User Info (shown when logged in) -->
+        <div id="userInfo" class="user-info hidden">
+            <span class="user-email" id="userEmail"></span>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
 
-        <div class="task-counter" id="taskCounter"></div>
+        <!-- Task Interface (shown when logged in) -->
+        <div id="taskContainer" class="hidden">
+            <div class="input-container">
+                <input
+                    type="text"
+                    id="taskInput"
+                    placeholder="Add a new task..."
+                    autocomplete="off"
+                >
+                <button id="addBtn">Add</button>
+            </div>
+
+            <div id="loadingContainer" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Loading tasks...</p>
+            </div>
+
+            <ul class="task-list" id="taskList"></ul>
+
+            <div class="task-counter" id="taskCounter"></div>
+        </div>
     </div>
 
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Supabase Configuration (loaded from external file) -->
+    <script src="config.js"></script>
+
     <script>
-        // Get elements
+        // ===================================
+        // CONFIGURATION - Loaded from config.js
+        // ===================================
+        const SUPABASE_URL = SUPABASE_CONFIG.url;
+        const SUPABASE_ANON_KEY = SUPABASE_CONFIG.anonKey;
+
+        // Initialize Supabase client
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // ===================================
+        // DOM ELEMENTS
+        // ===================================
+        const authContainer = document.getElementById('authContainer');
+        const authForm = document.getElementById('authForm');
+        const emailInput = document.getElementById('emailInput');
+        const passwordInput = document.getElementById('passwordInput');
+        const loginBtn = document.getElementById('loginBtn');
+        const signupBtn = document.getElementById('signupBtn');
+        const userInfo = document.getElementById('userInfo');
+        const userEmail = document.getElementById('userEmail');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const taskContainer = document.getElementById('taskContainer');
         const taskInput = document.getElementById('taskInput');
         const addBtn = document.getElementById('addBtn');
         const taskList = document.getElementById('taskList');
         const taskCounter = document.getElementById('taskCounter');
+        const errorMessage = document.getElementById('errorMessage');
+        const loadingContainer = document.getElementById('loadingContainer');
 
-        // Load tasks from localStorage
-        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        // ===================================
+        // STATE
+        // ===================================
+        let tasks = [];
+        let currentUser = null;
 
-        // Initialize app
-        function init() {
-            renderTasks();
-            updateCounter();
+        // ===================================
+        // UTILITY FUNCTIONS
+        // ===================================
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.remove('hidden');
+            setTimeout(() => {
+                errorMessage.classList.add('hidden');
+            }, 5000);
         }
 
-        // Add task
-        function addTask() {
-            const taskText = taskInput.value.trim();
+        function showLoading(show = true) {
+            if (show) {
+                loadingContainer.classList.remove('hidden');
+                taskList.classList.add('hidden');
+            } else {
+                loadingContainer.classList.add('hidden');
+                taskList.classList.remove('hidden');
+            }
+        }
 
-            if (taskText === '') {
-                alert('Please enter a task!');
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ===================================
+        // AUTHENTICATION FUNCTIONS
+        // ===================================
+        async function signUp() {
+            const email = emailInput.value.trim();
+            const password = passwordInput.value.trim();
+
+            if (!email || !password) {
+                showError('Please enter both email and password');
                 return;
             }
 
-            const task = {
-                id: Date.now(),
-                text: taskText,
-                completed: false
-            };
+            if (password.length < 6) {
+                showError('Password must be at least 6 characters');
+                return;
+            }
 
-            tasks.push(task);
-            saveTasks();
-            renderTasks();
-            updateCounter();
-            taskInput.value = '';
-            taskInput.focus();
+            try {
+                loginBtn.disabled = true;
+                signupBtn.disabled = true;
+
+                const { data, error } = await supabase.auth.signUp({
+                    email: email,
+                    password: password,
+                });
+
+                if (error) throw error;
+
+                showError('Sign up successful! Please check your email to confirm your account.');
+                emailInput.value = '';
+                passwordInput.value = '';
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                loginBtn.disabled = false;
+                signupBtn.disabled = false;
+            }
         }
 
-        // Render tasks
+        async function signIn() {
+            const email = emailInput.value.trim();
+            const password = passwordInput.value.trim();
+
+            if (!email || !password) {
+                showError('Please enter both email and password');
+                return;
+            }
+
+            try {
+                loginBtn.disabled = true;
+                signupBtn.disabled = true;
+
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: email,
+                    password: password,
+                });
+
+                if (error) throw error;
+
+                currentUser = data.user;
+                await init();
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                loginBtn.disabled = false;
+                signupBtn.disabled = false;
+            }
+        }
+
+        async function signOut() {
+            try {
+                const { error } = await supabase.auth.signOut();
+                if (error) throw error;
+
+                currentUser = null;
+                tasks = [];
+                showAuthUI();
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        function showAuthUI() {
+            authContainer.classList.remove('hidden');
+            userInfo.classList.add('hidden');
+            taskContainer.classList.add('hidden');
+        }
+
+        function showAppUI() {
+            authContainer.classList.add('hidden');
+            userInfo.classList.remove('hidden');
+            taskContainer.classList.remove('hidden');
+            userEmail.textContent = currentUser.email;
+        }
+
+        // ===================================
+        // TASK FUNCTIONS
+        // ===================================
+        async function loadTasks() {
+            try {
+                showLoading(true);
+
+                const { data, error } = await supabase
+                    .from('tasks')
+                    .select('*')
+                    .order('created_at', { ascending: true });
+
+                if (error) throw error;
+
+                tasks = data || [];
+                renderTasks();
+                updateCounter();
+            } catch (error) {
+                showError('Failed to load tasks: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function addTask() {
+            const taskText = taskInput.value.trim();
+
+            if (taskText === '') {
+                showError('Please enter a task!');
+                return;
+            }
+
+            try {
+                addBtn.disabled = true;
+
+                const { data, error } = await supabase
+                    .from('tasks')
+                    .insert([
+                        {
+                            user_id: currentUser.id,
+                            text: taskText,
+                            completed: false
+                        }
+                    ])
+                    .select()
+                    .single();
+
+                if (error) throw error;
+
+                tasks.push(data);
+                renderTasks();
+                updateCounter();
+                taskInput.value = '';
+                taskInput.focus();
+            } catch (error) {
+                showError('Failed to add task: ' + error.message);
+            } finally {
+                addBtn.disabled = false;
+            }
+        }
+
+        async function toggleTask(id) {
+            try {
+                const task = tasks.find(t => t.id === id);
+                if (!task) return;
+
+                const newCompletedState = !task.completed;
+
+                const { error } = await supabase
+                    .from('tasks')
+                    .update({ completed: newCompletedState })
+                    .eq('id', id);
+
+                if (error) throw error;
+
+                task.completed = newCompletedState;
+                renderTasks();
+                updateCounter();
+            } catch (error) {
+                showError('Failed to update task: ' + error.message);
+            }
+        }
+
+        async function deleteTask(id) {
+            try {
+                const { error } = await supabase
+                    .from('tasks')
+                    .delete()
+                    .eq('id', id);
+
+                if (error) throw error;
+
+                tasks = tasks.filter(task => task.id !== id);
+                renderTasks();
+                updateCounter();
+            } catch (error) {
+                showError('Failed to delete task: ' + error.message);
+            }
+        }
+
         function renderTasks() {
             taskList.innerHTML = '';
 
@@ -231,45 +651,28 @@
                 const li = document.createElement('li');
                 li.className = `task-item ${task.completed ? 'completed' : ''}`;
 
-                li.innerHTML = `
-                    <input
-                        type="checkbox"
-                        class="task-checkbox"
-                        ${task.completed ? 'checked' : ''}
-                        onchange="toggleTask(${task.id})"
-                    >
-                    <span class="task-text">${escapeHtml(task.text)}</span>
-                    <button class="delete-btn" onclick="deleteTask(${task.id})">Delete</button>
-                `;
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'task-checkbox';
+                checkbox.checked = task.completed;
+                checkbox.addEventListener('change', () => toggleTask(task.id));
 
+                const textSpan = document.createElement('span');
+                textSpan.className = 'task-text';
+                textSpan.innerHTML = escapeHtml(task.text);
+
+                const deleteButton = document.createElement('button');
+                deleteButton.className = 'delete-btn';
+                deleteButton.textContent = 'Delete';
+                deleteButton.addEventListener('click', () => deleteTask(task.id));
+
+                li.appendChild(checkbox);
+                li.appendChild(textSpan);
+                li.appendChild(deleteButton);
                 taskList.appendChild(li);
             });
         }
 
-        // Toggle task completion
-        function toggleTask(id) {
-            tasks = tasks.map(task =>
-                task.id === id ? { ...task, completed: !task.completed } : task
-            );
-            saveTasks();
-            renderTasks();
-            updateCounter();
-        }
-
-        // Delete task
-        function deleteTask(id) {
-            tasks = tasks.filter(task => task.id !== id);
-            saveTasks();
-            renderTasks();
-            updateCounter();
-        }
-
-        // Save tasks to localStorage
-        function saveTasks() {
-            localStorage.setItem('tasks', JSON.stringify(tasks));
-        }
-
-        // Update counter
         function updateCounter() {
             const total = tasks.length;
             const completed = tasks.filter(task => task.completed).length;
@@ -282,18 +685,45 @@
             }
         }
 
-        // Escape HTML to prevent XSS
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
+        // ===================================
+        // INITIALIZATION
+        // ===================================
+        async function init() {
+            // Check for existing session
+            const { data: { session } } = await supabase.auth.getSession();
+
+            if (session) {
+                currentUser = session.user;
+                showAppUI();
+                await loadTasks();
+            } else {
+                showAuthUI();
+            }
         }
 
-        // Event listeners
+        // ===================================
+        // EVENT LISTENERS
+        // ===================================
+        loginBtn.addEventListener('click', signIn);
+        signupBtn.addEventListener('click', signUp);
+        logoutBtn.addEventListener('click', signOut);
         addBtn.addEventListener('click', addTask);
         taskInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
                 addTask();
+            }
+        });
+
+        // Handle auth state changes
+        supabase.auth.onAuthStateChange((event, session) => {
+            if (event === 'SIGNED_IN') {
+                currentUser = session.user;
+                showAppUI();
+                loadTasks();
+            } else if (event === 'SIGNED_OUT') {
+                currentUser = null;
+                tasks = [];
+                showAuthUI();
             }
         });
 
