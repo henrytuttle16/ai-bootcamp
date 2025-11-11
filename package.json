@@ -1,0 +1,12 @@
+{
+  "name": "todo-app",
+  "version": "1.0.0",
+  "description": "Simple todo app with Supabase backend",
+  "scripts": {
+    "build": "node build.js",
+    "dev": "echo 'Open index.html in your browser for local development'"
+  },
+  "keywords": ["todo", "supabase"],
+  "author": "",
+  "license": "MIT"
+}

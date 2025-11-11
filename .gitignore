@@ -1,2 +1,8 @@
 # Supabase configuration (contains credentials)
 config.js
+
+# Build artifacts
+public/
+
+# Dependencies
+node_modules/

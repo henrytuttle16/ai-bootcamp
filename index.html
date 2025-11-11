@@ -378,15 +378,23 @@
     <!-- Supabase JS Client -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <!-- Supabase Configuration (loaded from external file) -->
-    <script src="config.js"></script>
+    <!-- Load config.js for local development (gitignored, won't be in production) -->
+    <script src="config.js" onerror="console.log('config.js not found, using environment variables')"></script>
 
     <script>
         // ===================================
-        // CONFIGURATION - Loaded from config.js
+        // CONFIGURATION
+        // These placeholders are replaced by build.js during deployment
+        // For local development, they load from config.js fallback
         // ===================================
-        const SUPABASE_URL = SUPABASE_CONFIG.url;
-        const SUPABASE_ANON_KEY = SUPABASE_CONFIG.anonKey;
+        let SUPABASE_URL = '__SUPABASE_URL__';
+        let SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY__';
+
+        // Fallback to config.js if placeholders are still present (local dev)
+        if (SUPABASE_URL.startsWith('__') && typeof SUPABASE_CONFIG !== 'undefined') {
+            SUPABASE_URL = SUPABASE_CONFIG.url;
+            SUPABASE_ANON_KEY = SUPABASE_CONFIG.anonKey;
+        }
 
         // Initialize Supabase client
         const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
